@@ -18,6 +18,16 @@ blueprint:
           min: 0
           max: 86400
           unit_of_measurement: seconds
+    min_sun_elevation:
+      name: Minimum sun elevation (degrees)
+      description: Light is turned off only when the sun is higher than this above the horizon (not when it is getting dark)
+      default: 5
+      selector:
+        number:
+          min: -10
+          max: 30
+          unit_of_measurement: degrees
+          mode: box
 
 mode: restart
 max_exceeded: silent
@@ -33,6 +43,10 @@ condition:
   - condition: sun
     before: sunset
     after: sunrise
+  - condition: numeric_state
+    entity_id: sun.sun
+    attribute: elevation
+    above: !input min_sun_elevation
 
 action:
   - service: light.turn_off
